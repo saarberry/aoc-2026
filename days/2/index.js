@@ -1,15 +1,12 @@
-import fs from 'node:fs/promises';
-
 const pattern = ["r", "o", "y", "g", "b", "v"];
 const startingPoint = "r";
 
 /**
- * Reads the input file, and just splits it to get an array of all the instructions.
+ * This input just needs to be split into an array really.
  * @returns Array<String>
  */
-const getInstructions = async (file) => {
-    const data = await fs.readFile(file, "utf8");
-    return data.split('');
+const getInstructions = (input) => {
+    return input.split('');
 }
 
 /**
@@ -49,10 +46,6 @@ const instructionDistanceMap = pattern.reduce((o, i) => {
     return o;
 }, {});
 
-console.log('the instruction distance map:');
-console.log(instructionDistanceMap);
-console.log('===');
-
 /**
  * Re-order the instructions to make sure it takes the longest distance to traverse them.
  * @param {Array} instructions
@@ -67,7 +60,6 @@ const complicateInstructions = (instructions) => {
         o[i]++;
         return o;
     }, {});
-    console.log(occurrenceMap);
 
     // Now we can just consult our instruction distance map to see what the
     // next furthest instruction is
@@ -94,39 +86,26 @@ const complicateInstructions = (instructions) => {
  * @returns Number
  */
 const executeInstructions = (instructions) => {
-    let distance = 0;   // how far we've traveled along the pattern
-    let i = 0;          // current index for the pattern array
+    let current = startingPoint;
 
-    const move = () => {
-        i++;
-        distance++;
-        if (i > pattern.length - 1) i = 0;
-    }
-
-    for (let next of instructions) {
-        // According to the example, the instruction is for the NEXT light in the pattern, so even though
-        // it might indicate that we want to go to r, and we're already at r, we gotta traverse to the next r.
-        // I imagine just traveling first whenever iterating to a new instruction is the easiest way to fix that.
-        move();
-        while (pattern[i] !== next) {
-            move();
-        }
-    }
-
-    // That should be all I guess?
-    return distance;
+    // We can just iterate over the instructions and calculate
+    // the distance from the current point to the next instruction
+    // using our handy distance map.
+    return instructions.reduce((traveled, i) => {
+        let distance = instructionDistanceMap[`${current}${i}`];
+        current = i;
+        return traveled + distance;
+    }, 0);
 }
 
-const a = async (file) => {
-    const instructions = await getInstructions(file);
+const a = (input) => {
+    const instructions = getInstructions(input);
     return executeInstructions(instructions);
 }
 
-const b = async (file) => {
-    const instructions = await getInstructions(file);
-    let complicatedInstructions = complicateInstructions(instructions);
-    console.log(complicatedInstructions);
-    return executeInstructions(complicatedInstructions);
+const b = (input) => {
+    const instructions = getInstructions(input);
+    return executeInstructions(complicateInstructions(instructions));
 }
 
-export default { a, b }
+export default [a, b];

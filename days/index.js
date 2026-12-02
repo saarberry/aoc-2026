@@ -1,2 +1,4 @@
-export { default as dayOne } from './1/index.js';
-export { default as dayTwo } from './2/index.js';
+import { default as one } from './1/index.js';
+import { default as two } from './2/index.js';
+
+export const days = [one, two];
