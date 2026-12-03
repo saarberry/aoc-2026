@@ -51,12 +51,22 @@ const b = (input) => {
                         // Checking this direction, we assume that the tree at pos is
                         // the "top left" corner of our square, and that the first
                         // tree we run in to next will function as the top right one.
-                        console.log(`Testing if ${i}.${j}, ${m}.${n}, ${m + (n - j)}.${n - (m - i)}, ${m + (n - j) - (m - i)}.${n - (m - i) - (n - j)} is square:`);
-                        console.log(`${data[i][j]}, ${data[m][n]}, ${data?.[m + (n - j)]?.[n - (m - i)]}, ${data?.[m + (n - j) - (m - i)]?.[n - (m - i) - (n - j)]}`);
+                        // ALSO we're going to name the corners before I go insane:
+                        // a..b
+                        // ....
+                        // c..d
+                        let dx = m + (n - j);
+                        let dy = n - (m - i);
+                        let cx = dx - (m - i);
+                        let cy = dy - (n - j);
                         if (
                             data[m][n] == "#" &&
-                            data?.[m + (n - j)]?.[n - (m - i)] == "#" &&
-                            data?.[m + (n - j) - (m - i)]?.[n - (m - i) - (n - j)] == "#"
+                            dx >= 0 && dx < data.length &&
+                            dy >= 0 && dy < row.length &&
+                            cx >= 0 && cx < data.length &&
+                            cy >= 0 && cy < row.length &&
+                            data?.[dx]?.[dy] == "#" &&
+                            data?.[cx]?.[cy] == "#"
                         ) {
                             squares++;
                         }
