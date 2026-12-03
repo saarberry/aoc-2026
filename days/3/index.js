@@ -37,7 +37,36 @@ const a = (input) => {
 }
 
 const b = (input) => {
-    return 1
+    const data = input.split(/\r?\n/).map(l => l.split(""));
+    let squares = 0;
+
+    for (let [i, row] of data.entries()) {
+        for (let [j, pos] of row.entries()) {
+            // When we find a tree
+            if (pos == "#") {
+                // We now not just have to loop through the remaining row, but through
+                // everything to the right & below our current tree.
+                for (let m = i; data.length > m; m++) {
+                    for (let n = j + 1; row.length > n; n++) {
+                        // Checking this direction, we assume that the tree at pos is
+                        // the "top left" corner of our square, and that the first
+                        // tree we run in to next will function as the top right one.
+                        console.log(`Testing if ${i}.${j}, ${m}.${n}, ${m + (n - j)}.${n - (m - i)}, ${m + (n - j) - (m - i)}.${n - (m - i) - (n - j)} is square:`);
+                        console.log(`${data[i][j]}, ${data[m][n]}, ${data?.[m + (n - j)]?.[n - (m - i)]}, ${data?.[m + (n - j) - (m - i)]?.[n - (m - i) - (n - j)]}`);
+                        if (
+                            data[m][n] == "#" &&
+                            data?.[m + (n - j)]?.[n - (m - i)] == "#" &&
+                            data?.[m + (n - j) - (m - i)]?.[n - (m - i) - (n - j)] == "#"
+                        ) {
+                            squares++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return squares;
 }
 
 export default [a, b];
