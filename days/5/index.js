@@ -1,20 +1,9 @@
-let display = 0;
-
-/**
- * love javascript. Don't wanna keep typing number when I'm
- * flipping this thing to a string and back and whatever.
- * @param {Whatever} value
- */
-const setDisplay = (value) => {
-    display = Number(value);
-}
-
-const append = (value) => (display === 0) ? setDisplay(value) : setDisplay(`${display}${value}`);
-const multiply = (value) => setDisplay(display * value);
-const divide = (value) => setDisplay(Math.floor(display / value));
-const replace = (r, value) => setDisplay(`${display}`.replaceAll(`${r}`, `${value}`));
-const octal = () => setDisplay(parseInt(display).toString(8));
-const bksp = () => setDisplay(`${display}`.slice(0, -1));
+const append = (d, v) => (d === 0) ? v : +`${d}${v}`;
+const multiply = (d, v) => d * v;
+const divide = (d, v) => Math.floor(d / v);
+const replace = (d, r, v) => +`${d}`.replaceAll(r, v);
+const octal = (d) => +parseInt(d).toString(8);
+const bksp = (d) => +`${d}`.slice(0, -1);
 
 const inputToButtons = (input) => {
     return input
@@ -29,39 +18,57 @@ const inputToButtons = (input) => {
         });
 }
 
-const combineButtons = (buttons) => {
-    let combinations = [];
-    for (let x of buttons) {
-        combinations.push([x]);
-        for (let y of buttons) {
-            combinations.push([x, y]);
-            for (let z of buttons) {
-                combinations.push([x, y, z]);
-            }
-        }
-    }
-
-    return combinations;
-}
-
 const a = (input) => {
     let buttons = inputToButtons(input);
-    let buttonCombinations = combineButtons(buttons);
+    let displaysPossible = [0];
 
-    let displayResults = buttonCombinations.map((combination) => {
-        display = 0;
-        for (let button of combination) {
-            button[0](...button[1]);
+    // Press each button 3 times for each possible solution
+    let displaysToCheck = [0];
+    for (let i = 0; 3 > i; i++) {
+        let newDisplays = [];
+
+        for (let displayStart of displaysToCheck) {
+            for (let button of buttons) {
+                let displayResult = button[0](displayStart, ...button[1]);
+                if (displaysPossible.indexOf(displayResult) == -1) {
+                    displaysPossible.push(displayResult);
+                    newDisplays.push(displayResult);
+                }
+            }
         }
-        return display;
-    });
 
-    let uniqueDisplayResults = [...new Set(displayResults)];
-    return uniqueDisplayResults.reduce((c, i) => c += i, 0);
+        displaysToCheck = [...newDisplays];
+    }
+    return displaysPossible.reduce((c, i) => c + i, 0);
 }
 
 const b = (input) => {
-    return 1;
+    let buttons = inputToButtons(input);
+    let displaysPossible = [0];
+
+    // Keep pressing buttons until there are no new displays to check
+    let displaysToCheck = [0];
+    while (displaysToCheck.length > 0) {
+        let newDisplays = [];
+
+        for (let displayStart of displaysToCheck) {
+            for (let button of buttons) {
+                let displayResult = button[0](displayStart, ...button[1]);
+
+                // Limit to  4 possible digits.
+                if (
+                    9999 >= displayResult &&
+                    displaysPossible.indexOf(displayResult) == -1
+                ) {
+                    displaysPossible.push(displayResult);
+                    newDisplays.push(displayResult);
+                }
+            }
+        }
+
+        displaysToCheck = [...newDisplays];
+    }
+    return displaysPossible.reduce((c, i) => c + i, 0);
 }
 
 export default [a, b];
