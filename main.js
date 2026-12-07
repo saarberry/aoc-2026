@@ -50,7 +50,7 @@ if (args?.day) {
     for (let [day, puzzles] of days.entries()) {
 
         // And yes I know, this block is now a dupe, I'll fix that later.
-        let input = await fs.readFile(`./days/${day + 1}/input.txt`, "utf8");
+        let input = await fs.readFile(`./days/${day + 1}/example.txt`, "utf8");
         for (let [i, puzzle] of puzzles.entries()) {
             const start = performance.now();
             const result = puzzle(input);
